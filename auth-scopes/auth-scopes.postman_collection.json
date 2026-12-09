@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "Orders API - Auth & Scopes Lab",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Local simulated API. Tokens are fake and have no value outside the lab."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3001"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Missing token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/orders/ORD-1001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error code\", () => pm.expect(pm.response.json().code).to.eql(\"INVALID_TOKEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Invalid token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer demo-invalid"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/ORD-1001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error code\", () => pm.expect(pm.response.json().code).to.eql(\"INVALID_TOKEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - Read with valid token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer demo-read"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/ORD-1001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Order ID\", () => pm.expect(pm.response.json().id).to.eql(\"ORD-1001\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - Read-only token attempts write",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer demo-read"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/ORD-1001",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Error code\", () => pm.expect(pm.response.json().code).to.eql(\"INSUFFICIENT_SCOPE\"));",
+              "pm.test(\"Missing write scope\", () => pm.expect(pm.response.json().required_scope).to.eql(\"orders:write\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Valid write token, wrong payload",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer demo-write"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/ORD-1001",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": \"3\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Error code\", () => pm.expect(pm.response.json().code).to.eql(\"INVALID_QUANTITY\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 - Correct write request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer demo-write"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/ORD-1001",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Order ID\", () => pm.expect(pm.response.json().id).to.eql(\"ORD-1001\"));",
+              "pm.test(\"Quantity is 3\", () => pm.expect(pm.response.json().quantity).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 - Verify updated order",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer demo-read"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/ORD-1001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Order ID\", () => pm.expect(pm.response.json().id).to.eql(\"ORD-1001\"));",
+              "pm.test(\"Quantity is 3\", () => pm.expect(pm.response.json().quantity).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
