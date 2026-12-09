@@ -24,3 +24,7 @@ A store integration reports that an order cannot be created, even though looking
 The collection asserts status codes and checks response details. The [support note](support-note.md) shows how to summarize the issue for the integration owner.
 
 **Try it yourself:** Change the quantity to `0` and predict the response before sending. Then try `3` and verify the created order using its returned ID. If the live system behaved differently from its documented contract, record the request, expected and actual results, and a timestamp or request ID, with sensitive values removed, before escalating.
+
+## Next lab: authentication and authorization
+
+Continue with [Authentication & Scopes](auth-scopes/README.md) to investigate missing tokens, insufficient permissions, invalid payloads and a verified order update. Includes a separate Postman collection and automated Node.js checks.
